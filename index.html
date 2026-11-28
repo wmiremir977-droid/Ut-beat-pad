@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AZİM STUDIO v2.0 - Toby Fox Beat & Synth Pad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b0c10;
+            --panel-bg: #14161f;
+            --panel-border: #2a2f45;
+            --accent-yellow: #ffd700;
+            --accent-cyan: #00f0ff;
+            --accent-pink: #ff2a6d;
+            --accent-green: #05ffa1;
+            --accent-purple: #b537f2;
+            --text-main: #f0f4f8;
+            --text-muted: #8b9bb4;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 16px;
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at 50% 0%, #1c1f33 0%, #0b0c10 70%);
+            color: var(--text-main);
+            font-family: 'Space Grotesk', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1120px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Üst Bar */
+        header {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 14px;
+            padding: 14px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .heart-icon {
+            color: #ff1e42;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 18px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, #fff, var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .badge {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 9px;
+            background: rgba(255, 215, 0, 0.15);
+            color: var(--accent-yellow);
+            border: 1px solid var(--accent-yellow);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .controls-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button, select {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--panel-border);
+            background: #1d2130;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        button:hover, select:hover {
+            border-color: var(--accent-cyan);
+            background: #252a3d;
+        }
+
+        button.active {
+            background: var(--accent-cyan);
+            color: #000;
+            border-color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        button.btn-play {
+            background: var(--accent-green);
+            color: #051b11;
+            border-color: var(--accent-green);
+            font-weight: 700;
+        }
+
+        button.btn-play.playing {
+            background: var(--accent-pink);
+            color: #fff;
+            border-color: var(--accent-pink);
+        }
+
+        /* Ana Gövde: Sol Padler + Sağ Görselleştirici */
+        .top-grid {
+            display: grid;
+            grid-template-columns: 1fr 290px;
+            gap: 16px;
+        }
+
+        @media (max-width: 880px) {
+            .top-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* 16'lı Beat Pad Izgarası */
+        .pad-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .pad {
+            position: relative;
+            height: 76px;
+            border-radius: 10px;
+            background: #1b1f2e;
+            border: 2px solid #2c334a;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 8px 10px;
+            cursor: pointer;
+            transition: transform 0.06s ease, box-shadow 0.1s ease, border-color 0.1s ease;
+        }
+
+        .pad:hover {
+            border-color: #4b567a;
+        }
+
+        .pad.pressed {
+            transform: scale(0.95);
+            border-color: #fff !important;
+            box-shadow: 0 0 18px var(--pad-color, var(--accent-cyan));
+            background: var(--pad-color, var(--accent-cyan));
+            color: #000 !important;
+        }
+
+        .pad.pressed .pad-key,
+        .pad.pressed .pad-sub {
+            color: #000 !important;
+        }
+
+        .pad-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pad-key {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+            color: var(--text-muted);
+            background: rgba(0,0,0,0.35);
+            padding: 3px 5px;
+            border-radius: 4px;
+        }
+
+        .pad-type {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            opacity: 0.85;
+        }
+
+        .pad-note {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .pad-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Pad Kategori Renkleri */
+        .pad[data-cat="lead"] { --pad-color: var(--accent-cyan); border-bottom: 3px solid var(--accent-cyan); }
+        .pad[data-cat="sharp"] { --pad-color: var(--accent-purple); border-bottom: 3px solid var(--accent-purple); }
+        .pad[data-cat="bass"] { --pad-color: var(--accent-yellow); border-bottom: 3px solid var(--accent-yellow); }
+        .pad[data-cat="drum"] { --pad-color: var(--accent-pink); border-bottom: 3px solid var(--accent-pink); }
+
+        /* Sağ Panel: Battle Box & Osiloskop */
+        .visualizer-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .battle-box {
+            background: #000;
+            border: 3px solid #fff;
+            border-radius: 4px;
+            height: 150px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas#scope {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .soul-dot {
+            position: absolute;
+            font-family: 'Press Start 2P', cursive;
+            color: #ff1e42;
+            font-size: 1
