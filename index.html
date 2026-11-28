@@ -279,4 +279,797 @@
             position: absolute;
             font-family: 'Press Start 2P', cursive;
             color: #ff1e42;
-            font-size: 1
+            font-size: 14px;
+            pointer-events: none;
+            transition: transform 0.08s ease;
+        }
+
+        .dialog-box {
+            background: #000;
+            border: 2px solid #fff;
+            padding: 10px 12px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+            line-height: 1.6;
+            color: #fff;
+            min-height: 74px;
+        }
+
+        .bpm-control {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: #1a1e2e;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .bpm-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-cyan);
+            cursor: pointer;
+        }
+
+        /* Alt Panel: Uzun Sequencer (16 / 32 Adım) */
+        .sequencer-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .seq-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--panel-border);
+        }
+
+        .note-palette {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+            background: #0f111a;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid var(--panel-border);
+        }
+
+        .palette-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent-yellow);
+            margin-right: 6px;
+        }
+
+        .note-chip {
+            padding: 5px 9px;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 6px;
+            background: #1c2030;
+            border: 1px solid #303752;
+            color: #d8e1f0;
+            cursor: pointer;
+        }
+
+        .note-chip.sharp {
+            background: #231934;
+            border-color: #492e73;
+            color: #e2baff;
+        }
+
+        .note-chip.selected {
+            background: var(--accent-yellow);
+            color: #000;
+            border-color: #fff;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .seq-scroll {
+            overflow-x: auto;
+            padding-bottom: 6px;
+        }
+
+        .seq-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 780px;
+        }
+
+        .seq-row {
+            display: grid;
+            grid-template-columns: 115px 1fr;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .track-label {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 8px;
+            border-radius: 6px;
+            background: #1c2030;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .steps-container {
+            display: grid;
+            gap: 4px;
+        }
+
+        .step-btn {
+            height: 34px;
+            border-radius: 5px;
+            background: #1a1e2c;
+            border: 1px solid #2b324a;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+
+        /* Her 4 adımda bir ölçü ayrımı */
+        .step-btn.bar-start {
+            border-left: 2px solid #576591;
+        }
+
+        .step-btn.current {
+            outline: 2px solid #fff;
+            z-index: 2;
+        }
+
+        .step-btn.active-drum {
+            background: var(--accent-pink);
+            border-color: #ff7aa2;
+            color: #000;
+        }
+
+        .step-btn.active-bass {
+            background: var(--accent-yellow);
+            border-color: #fff3a1;
+            color: #000;
+        }
+
+        .step-btn.active-lead {
+            background: var(--accent-cyan);
+            border-color: #a6faff;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Üst Kontrol Paneli -->
+    <header>
+        <div class="brand">
+            <span class="heart-icon">❤</span>
+            <h1>AZİM STUDIO</h1>
+            <span class="badge">v2.0 CHROMATIC</span>
+        </div>
+
+        <div class="controls-group">
+            <select id="synthMode" title="Ses Karakteri">
+                <option value="megalo">Ses: MEGALO BRASS (Kalın Lead)</option>
+                <option value="ruins">Ses: 8-BIT RUINS (Klasik Kare)</option>
+                <option value="cyber">Ses: CYBER WORLD (Deltarune FM)</option>
+            </select>
+
+            <button id="padModeBtn" onclick="togglePadBank()">MOD: SOLO + BAS</button>
+            <button id="playBtn" class="btn-play" onclick="togglePlay()">▶ BEAT BAŞLAT</button>
+            <button onclick="clearSequence()">TEMİZLE</button>
+        </div>
+    </header>
+
+    <!-- Üst Bölüm: Beat Padler ve Savaş Kutusu -->
+    <div class="top-grid">
+        <div class="panel">
+            <div class="panel-header">
+                <span>CANLI BEAT & BAS PADLERİ (KLAVYE: 1-4 / Q-R / A-F / Z-V)</span>
+                <span id="activeNoteDisplay" style="color: var(--accent-cyan);">HAZIR</span>
+            </div>
+            <div class="pad-grid" id="padGrid"></div>
+        </div>
+
+        <div class="panel visualizer-panel">
+            <div class="battle-box" id="battleBox">
+                <canvas id="scope"></canvas>
+                <div class="soul-dot" id="soulDot">❤</div>
+            </div>
+
+            <div class="dialog-box" id="dialogBox">
+                * Nota seçip alttaki 8-BAS ve LEAD satırlarına tıklayarak uzun beat yazabilirsin!
+            </div>
+
+            <div class="bpm-control">
+                <div class="bpm-row">
+                    <span>HIZ (BPM)</span>
+                    <span id="bpmVal" style="color: var(--accent-yellow);">125 BPM</span>
+                </div>
+                <input type="range" id="bpmSlider" min="80" max="180" value="125" oninput="updateBPM(this.value)">
+            </div>
+        </div>
+    </div>
+
+    <!-- Alt Bölüm: 16 / 32 Adımlı Gelişmiş Sequencer -->
+    <div class="panel sequencer-panel">
+        <div class="seq-toolbar">
+            <div class="controls-group">
+                <span style="font-weight: 700; font-size: 14px;">BEAT UZUNLUĞU:</span>
+                <button id="len16Btn" class="active" onclick="setStepCount(16)">16 ADIM (2 BAR)</button>
+                <button id="len32Btn" onclick="setStepCount(32)">32 ADIM (4 BAR)</button>
+            </div>
+
+            <div class="controls-group">
+                <span style="font-size: 12px; color: var(--text-muted);">HAZIR ŞABLON:</span>
+                <button onclick="loadPreset('megalo')">Megalovania Bas & Beat</button>
+                <button onclick="loadPreset('rudebuster')">Rude Buster 32-Adım</button>
+            </div>
+        </div>
+
+        <!-- Bas ve Melodi Yazmak İçin Nota Seçici -->
+        <div class="note-palette" id="notePalette">
+            <span class="palette-label">SEÇİLİ NOTA (BAS / LEAD İÇİN):</span>
+        </div>
+
+        <div class="seq-scroll">
+            <div class="seq-grid" id="seqGrid"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Web Audio API Başlatma
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let ctx = null;
+    let analyser = null;
+
+    function initAudio() {
+        if (!ctx) {
+            ctx = new AudioCtx();
+            analyser = ctx.createAnalyser();
+            analyser.fftSize = 256;
+            analyser.connect(ctx.destination);
+            drawScope();
+        }
+        if (ctx.state === 'suspended') {
+            ctx.resume();
+        }
+    }
+
+    // Tam Kromatik Nota Frekansları (4. Oktav - Lead, 2. Oktav - Derin Bas)
+    const NOTES = [
+        { id: 'C',  tr: 'DO',   freq4: 261.63, freq2: 65.41,  sharp: false },
+        { id: 'C#', tr: 'DO#',  freq4: 277.18, freq2: 69.30,  sharp: true  },
+        { id: 'D',  tr: 'RE',   freq4: 293.66, freq2: 73.42,  sharp: false },
+        { id: 'D#', tr: 'RE#',  freq4: 311.13, freq2: 77.78,  sharp: true  },
+        { id: 'E',  tr: 'Mİ',   freq4: 329.63, freq2: 82.41,  sharp: false },
+        { id: 'F',  tr: 'FA',   freq4: 349.23, freq2: 87.31,  sharp: false },
+        { id: 'F#', tr: 'FA#',  freq4: 369.99, freq2: 92.50,  sharp: true  },
+        { id: 'G',  tr: 'SOL',  freq4: 392.00, freq2: 98.00,  sharp: false },
+        { id: 'G#', tr: 'SOL#', freq4: 415.30, freq2: 103.83, sharp: true  },
+        { id: 'A',  tr: 'LA',   freq4: 440.00, freq2: 110.00, sharp: false },
+        { id: 'A#', tr: 'Sİ♭',  freq4: 466.16, freq2: 116.54, sharp: true  },
+        { id: 'B',  tr: 'Sİ',   freq4: 493.88, freq2: 123.47, sharp: false }
+    ];
+
+    let selectedNoteId = 'D';
+    let onlyBassPads = false;
+
+    // 16 Pad Tanımı (Hem düz hem diyez/bemol notalar + Baslar + Davullar)
+    const MIXED_PADS = [
+        { key: '1', label: 'DO (C4)',   sub: 'Lead',      cat: 'lead',  type: 'lead', note: 'C' },
+        { key: '2', label: 'RE (D4)',   sub: 'Lead',      cat: 'lead',  type: 'lead', note: 'D' },
+        { key: '3', label: 'RE# (D#4)', sub: 'Diyez',     cat: 'sharp', type: 'lead', note: 'D#' },
+        { key: '4', label: 'FA (F4)',   sub: 'Lead',      cat: 'lead',  type: 'lead', note: 'F' },
+
+        { key: 'Q', label: 'FA# (F#4)', sub: 'Diyez',     cat: 'sharp', type: 'lead', note: 'F#' },
+        { key: 'W', label: 'SOL (G4)',  sub: 'Lead',      cat: 'lead',  type: 'lead', note: 'G' },
+        { key: 'E', label: 'SOL# (G#4)',sub: 'Megalovania',cat:'sharp', type: 'lead', note: 'G#' },
+        { key: 'R', label: 'Sİ♭ (A#4)', sub: 'Bemol',     cat: 'sharp', type: 'lead', note: 'A#' },
+
+        { key: 'A', label: 'DO BAS',    sub: 'C2 Sub',    cat: 'bass',  type: 'bass', note: 'C' },
+        { key: 'S', label: 'RE BAS',    sub: 'D2 Sub',    cat: 'bass',  type: 'bass', note: 'D' },
+        { key: 'D', label: 'FA BAS',    sub: 'F2 Sub',    cat: 'bass',  type: 'bass', note: 'F' },
+        { key: 'F', label: 'FA# BAS',   sub: 'F#2 Sub',   cat: 'bass',  type: 'bass', note: 'F#' },
+
+        { key: 'Z', label: 'KICK',      sub: '8-Bit Bass',cat: 'drum',  type: 'kick' },
+        { key: 'X', label: 'SNARE',     sub: 'Noise Hit', cat: 'drum',  type: 'snare' },
+        { key: 'C', label: 'HI-HAT',    sub: 'Crisp Hat', cat: 'drum',  type: 'hat' },
+        { key: 'V', label: 'SOL# BAS',  sub: 'G#2 Sub',   cat: 'bass',  type: 'bass', note: 'G#' }
+    ];
+
+    const BASS_ONLY_PADS = [
+        { key: '1', label: 'DO BAS',    sub: 'C2',  cat: 'bass', type: 'bass', note: 'C' },
+        { key: '2', label: 'DO# BAS',   sub: 'C#2', cat: 'sharp',type: 'bass', note: 'C#' },
+        { key: '3', label: 'RE BAS',    sub: 'D2',  cat: 'bass', type: 'bass', note: 'D' },
+        { key: '4', label: 'RE# BAS',   sub: 'D#2', cat: 'sharp',type: 'bass', note: 'D#' },
+        { key: 'Q', label: 'Mİ BAS',    sub: 'E2',  cat: 'bass', type: 'bass', note: 'E' },
+        { key: 'W', label: 'FA BAS',    sub: 'F2',  cat: 'bass', type: 'bass', note: 'F' },
+        { key: 'E', label: 'FA# BAS',   sub: 'F#2', cat: 'sharp',type: 'bass', note: 'F#' },
+        { key: 'R', label: 'SOL BAS',   sub: 'G2',  cat: 'bass', type: 'bass', note: 'G' },
+        { key: 'A', label: 'SOL# BAS',  sub: 'G#2', cat: 'sharp',type: 'bass', note: 'G#' },
+        { key: 'S', label: 'LA BAS',    sub: 'A2',  cat: 'bass', type: 'bass', note: 'A' },
+        { key: 'D', label: 'Sİ♭ BAS',   sub: 'A#2', cat: 'sharp',type: 'bass', note: 'A#' },
+        { key: 'F', label: 'Sİ BAS',    sub: 'B2',  cat: 'bass', type: 'bass', note: 'B' },
+        { key: 'Z', label: 'KICK',      sub: 'Davul',cat:'drum', type: 'kick' },
+        { key: 'X', label: 'SNARE',     sub: 'Trampet',cat:'drum',type: 'snare' },
+        { key: 'C', label: 'HI-HAT',    sub: 'Zil', cat: 'drum', type: 'hat' },
+        { key: 'V', label: 'DO ÜST BAS',sub: 'C3',  cat: 'bass', type: 'lead', note: 'C' }
+    ];
+
+    // Ses Sentezleyici Motoru
+    function playLead(noteId, duration = 0.22) {
+        initAudio();
+        const noteObj = NOTES.find(n => n.id === noteId) || NOTES[0];
+        const mode = document.getElementById('synthMode').value;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        if (mode === 'megalo') {
+            osc.type = 'sawtooth';
+            // Hafif Toby Fox çift katman detune efekti
+            const osc2 = ctx.createOscillator();
+            osc2.type = 'square';
+            osc2.frequency.setValueAtTime(noteObj.freq4 * 1.004, now);
+            osc2.connect(gain);
+            osc2.start(now);
+            osc2.stop(now + duration);
+        } else if (mode === 'ruins') {
+            osc.type = 'square';
+        } else {
+            osc.type = 'triangle';
+        }
+
+        osc.frequency.setValueAtTime(noteObj.freq4, now);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(analyser);
+
+        osc.start(now);
+        osc.stop(now + duration);
+        animateSoul();
+    }
+
+    function playBass(noteId, duration = 0.28) {
+        initAudio();
+        const noteObj = NOTES.find(n => n.id === noteId) || NOTES[0];
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const subOsc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = 'sawtooth';
+        subOsc.type = 'triangle';
+
+        osc.frequency.setValueAtTime(noteObj.freq2, now);
+        subOsc.frequency.setValueAtTime(noteObj.freq2, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(520, now);
+        filter.frequency.exponentialRampToValueAtTime(140, now + duration);
+
+        gain.gain.setValueAtTime(0.38, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(filter);
+        subOsc.connect(filter);
+        filter.connect(gain);
+        gain.connect(analyser);
+
+        osc.start(now);
+        subOsc.start(now);
+        osc.stop(now + duration);
+        subOsc.stop(now + duration);
+        animateSoul();
+    }
+
+    function playDrum(type) {
+        initAudio();
+        const now = ctx.currentTime;
+
+        if (type === 'kick') {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(150, now);
+            osc.frequency.exponentialRampToValueAtTime(38, now + 0.14);
+
+            gain.gain.setValueAtTime(0.45, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+            osc.connect(gain);
+            gain.connect(analyser);
+            osc.start(now);
+            osc.stop(now + 0.16);
+        } else if (type === 'snare') {
+            const bufferSize = ctx.sampleRate * 0.14;
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.value = 700;
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.28, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(analyser);
+            noise.start(now);
+        } else if (type === 'hat') {
+            const bufferSize = ctx.sampleRate * 0.05;
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.value = 5500;
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(analyser);
+            noise.start(now);
+        }
+        animateSoul();
+    }
+
+    function triggerPadItem(item, padEl) {
+        if (padEl) {
+            padEl.classList.add('pressed');
+            setTimeout(() => padEl.classList.remove('pressed'), 130);
+        }
+        document.getElementById('activeNoteDisplay').textContent = item.label;
+
+        if (item.type === 'lead') playLead(item.note);
+        else if (item.type === 'bass') playBass(item.note);
+        else playDrum(item.type);
+    }
+
+    // Padleri Ekrana Çiz
+    function renderPads() {
+        const grid = document.getElementById('padGrid');
+        grid.innerHTML = '';
+        const list = onlyBassPads ? BASS_ONLY_PADS : MIXED_PADS;
+
+        list.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'pad';
+            div.dataset.cat = item.cat;
+            div.dataset.key = item.key.toLowerCase();
+            div.innerHTML = `
+                <div class="pad-top">
+                    <span class="pad-key">${item.key}</span>
+                    <span class="pad-type">${item.sub}</span>
+                </div>
+                <div class="pad-note">${item.label}</div>
+            `;
+            div.addEventListener('mousedown', () => triggerPadItem(item, div));
+            grid.appendChild(div);
+        });
+    }
+
+    function togglePadBank() {
+        onlyBassPads = !onlyBassPads;
+        const btn = document.getElementById('padModeBtn');
+        btn.textContent = onlyBassPads ? 'MOD: SADECE BAS (12 NOTA)' : 'MOD: SOLO + BAS';
+        btn.classList.toggle('active', onlyBassPads);
+        renderPads();
+    }
+
+    // Klavye Desteği
+    window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        const k = e.key.toLowerCase();
+        const list = onlyBassPads ? BASS_ONLY_PADS : MIXED_PADS;
+        const found = list.find(p => p.key.toLowerCase() === k);
+        if (found) {
+            const el = document.querySelector(`.pad[data-key="${k}"]`);
+            triggerPadItem(found, el);
+        }
+    });
+
+    // Nota Paletini Oluştur
+    function renderNotePalette() {
+        const palette = document.getElementById('notePalette');
+        NOTES.forEach(n => {
+            const btn = document.createElement('button');
+            btn.className = 'note-chip' + (n.sharp ? ' sharp' : '') + (n.id === selectedNoteId ? ' selected' : '');
+            btn.textContent = `${n.tr} (${n.id})`;
+            btn.onclick = () => {
+                selectedNoteId = n.id;
+                document.querySelectorAll('.note-chip').forEach(c => c.classList.remove('selected'));
+                btn.classList.add('selected');
+                playBass(n.id, 0.18);
+                document.getElementById('dialogBox').textContent = `* Seçili nota: ${n.tr} (${n.id}). Şimdi 8-BAS veya LEAD kutularına tıkla!`;
+            };
+            palette.appendChild(btn);
+        });
+    }
+
+    // Uzun Sequencer (16 veya 32 Adım)
+    let stepCount = 16;
+    let isPlaying = false;
+    let currentStep = 0;
+    let bpm = 125;
+    let timerId = null;
+
+    // 32 adımlık veri yapısı (16 seçilince ilk 16 çalar, 32 seçilince tamamı çalar)
+    const seqData = {
+        lead:  Array(32).fill(null),
+        bass:  Array(32).fill(null),
+        kick:  Array(32).fill(false),
+        snare: Array(32).fill(false),
+        hat:   Array(32).fill(false)
+    };
+
+    const TRACKS = [
+        { id: 'lead',  name: 'LEAD MELODİ', color: 'var(--accent-cyan)',   pitched: true },
+        { id: 'bass',  name: '8-BAS',       color: 'var(--accent-yellow)', pitched: true },
+        { id: 'kick',  name: 'KICK',        color: 'var(--accent-pink)',   pitched: false },
+        { id: 'snare', name: 'SNARE',       color: 'var(--accent-pink)',   pitched: false },
+        { id: 'hat',   name: 'HI-HAT',      color: 'var(--accent-pink)',   pitched: false }
+    ];
+
+    function renderSequencer() {
+        const grid = document.getElementById('seqGrid');
+        grid.innerHTML = '';
+
+        TRACKS.forEach(track => {
+            const row = document.createElement('div');
+            row.className = 'seq-row';
+
+            const label = document.createElement('div');
+            label.className = 'track-label';
+            label.style.borderLeft = `4px solid ${track.color}`;
+            label.innerHTML = `<span>${track.name}</span>`;
+            row.appendChild(label);
+
+            const stepsDiv = document.createElement('div');
+            stepsDiv.className = 'steps-container';
+            stepsDiv.style.gridTemplateColumns = `repeat(${stepCount}, minmax(26px, 1fr))`;
+
+            for (let i = 0; i < stepCount; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'step-btn' + (i % 4 === 0 ? ' bar-start' : '');
+                btn.dataset.track = track.id;
+                btn.dataset.step = i;
+
+                updateStepVisual(btn, track, i);
+
+                btn.onclick = () => {
+                    if (track.pitched) {
+                        // Eğer aynı nota zaten varsa sil, farklıysa veya boşsa seçili notayı yaz
+                        if (seqData[track.id][i] === selectedNoteId) {
+                            seqData[track.id][i] = null;
+                        } else {
+                            seqData[track.id][i] = selectedNoteId;
+                            if (track.id === 'bass') playBass(selectedNoteId, 0.18);
+                            else playLead(selectedNoteId, 0.18);
+                        }
+                    } else {
+                        seqData[track.id][i] = !seqData[track.id][i];
+                        if (seqData[track.id][i]) playDrum(track.id);
+                    }
+                    updateStepVisual(btn, track, i);
+                };
+
+                stepsDiv.appendChild(btn);
+            }
+
+            row.appendChild(stepsDiv);
+            grid.appendChild(row);
+        });
+    }
+
+    function updateStepVisual(btn, track, index) {
+        btn.classList.remove('active-drum', 'active-bass', 'active-lead');
+        btn.textContent = '';
+
+        const val = seqData[track.id][index];
+        if (!val) return;
+
+        if (track.id === 'lead') {
+            btn.classList.add('active-lead');
+            btn.textContent = val;
+        } else if (track.id === 'bass') {
+            btn.classList.add('active-bass');
+            btn.textContent = val;
+        } else {
+            btn.classList.add('active-drum');
+            btn.textContent = '●';
+        }
+    }
+
+    function setStepCount(count) {
+        stepCount = count;
+        document.getElementById('len16Btn').classList.toggle('active', count === 16);
+        document.getElementById('len32Btn').classList.toggle('active', count === 32);
+        if (currentStep >= stepCount) currentStep = 0;
+        renderSequencer();
+    }
+
+    function togglePlay() {
+        initAudio();
+        isPlaying = !isPlaying;
+        const btn = document.getElementById('playBtn');
+        if (isPlaying) {
+            btn.textContent = '⏹ DURDUR';
+            btn.classList.add('playing');
+            currentStep = 0;
+            runStep();
+        } else {
+            btn.textContent = '▶ BEAT BAŞLAT';
+            btn.classList.remove('playing');
+            clearTimeout(timerId);
+            document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('current'));
+        }
+    }
+
+    function runStep() {
+        if (!isPlaying) return;
+
+        document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('current'));
+        document.querySelectorAll(`.step-btn[data-step="${currentStep}"]`).forEach(b => b.classList.add('current'));
+
+        if (seqData.lead[currentStep]) playLead(seqData.lead[currentStep], 0.16);
+        if (seqData.bass[currentStep]) playBass(seqData.bass[currentStep], 0.22);
+        if (seqData.kick[currentStep]) playDrum('kick');
+        if (seqData.snare[currentStep]) playDrum('snare');
+        if (seqData.hat[currentStep]) playDrum('hat');
+
+        currentStep = (currentStep + 1) % stepCount;
+        const stepMs = (60 / bpm / 4) * 1000;
+        timerId = setTimeout(runStep, stepMs);
+    }
+
+    function updateBPM(val) {
+        bpm = Number(val);
+        document.getElementById('bpmVal').textContent = `${bpm} BPM`;
+    }
+
+    function clearSequence() {
+        Object.keys(seqData).forEach(k => seqData[k].fill(k === 'lead' || k === 'bass' ? null : false));
+        renderSequencer();
+        document.getElementById('dialogBox').textContent = '* Tüm kanallar temizlendi. Sıfırdan kendi beatini yaz!';
+    }
+
+    // Hazır Toby Fox Şablonları (Re Bası ve Fa Bası Dahil!)
+    function loadPreset(name) {
+        clearSequence();
+        if (name === 'megalo') {
+            setStepCount(16);
+            updateBPM(125);
+            document.getElementById('bpmSlider').value = 125;
+
+            // Klasik Megalovania ritmi ve Re (D) -> Do (C) -> Si♭ (A#) -> La (A) bas yürüyüşü
+            const leadPattern = ['D','D',null,'A',null,null,'G#',null,'G',null,'F',null,'D','F','G',null];
+            const bassPattern = ['D',null,'D',null,'C',null,'C',null,'A#',null,'A#',null,'A',null,'A',null];
+
+            for (let i = 0; i < 16; i++) {
+                seqData.lead[i] = leadPattern[i];
+                seqData.bass[i] = bassPattern[i];
+                if (i % 4 === 0) seqData.kick[i] = true;
+                if (i % 4 === 2) seqData.snare[i] = true;
+                if (i % 2 === 0) seqData.hat[i] = true;
+            }
+            document.getElementById('dialogBox').textContent = '* Megalovania yüklendi! RE (D) ve Sİ♭ (A#) baslarına dikkat et.';
+        } else if (name === 'rudebuster') {
+            setStepCount(32);
+            updateBPM(138);
+            document.getElementById('bpmSlider').value = 138;
+
+            // 32 adımlık uzun Deltarune tarzı Re ve Fa baslı yürüyüş
+            const bass32 = [
+                'D',null,'D','F', 'G',null,'F',null, 'D',null,'D','F', 'A',null,'G',null,
+                'F',null,'F','G', 'A#',null,'A',null, 'G',null,'F',null, 'E',null,'A',null
+            ];
+            const lead32 = [
+                'A',null,null,'F', 'G',null,'A',null, 'D',null,null,'F', 'G',null,'F',null,
+                'A#',null,null,'A', 'G',null,'F',null, 'G',null,'A',null, 'E',null,'D',null
+            ];
+
+            for (let i = 0; i < 32; i++) {
+                seqData.bass[i] = bass32[i];
+                seqData.lead[i] = lead32[i];
+                if (i % 4 === 0 || i === 14 || i === 30) seqData.kick[i] = true;
+                if (i % 4 === 2) seqData.snare[i] = true;
+                seqData.hat[i] = (i % 2 === 0);
+            }
+            document.getElementById('dialogBox').textContent = '* 32 Adımlık Rude Buster yüklendi! FA (F) ve RE (D) baslarıyla uzun döngü aktif.';
+        }
+        renderSequencer();
+    }
+
+    // Savaş Kutusu Ruh Animasyonu & Osiloskop
+    function animateSoul() {
+        const soul = document.getElementById('soulDot');
+        const rx = (Math.random() - 0.5) * 40;
+        const ry = (Math.random() - 0.5) * 30;
+        soul.style.transform = `translate(${rx}px, ${ry}px) scale(1.25)`;
+        setTimeout(() => {
+            soul.style.transform = `translate(0px, 0px) scale(1)`;
+        }, 120);
+    }
+
+    function drawScope() {
+        const canvas = document.getElementById('scope');
+        const c = canvas.getContext('2d');
+        const bufferLength = analyser.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+
+        function render() {
+            requestAnimationFrame(render);
+            analyser.getByteTimeDomainData(dataArray);
+
+            c.fillStyle = '#000';
+            c.fillRect(0, 0, canvas.width, canvas.height);
+
+            c.lineWidth = 2;
+            c.strokeStyle = '#00f0ff';
+            c.beginPath();
+
+            const sliceWidth = canvas.width / bufferLength;
+            let x = 0;
+
+            for (let i = 0; i < bufferLength; i++) {
+                const v = dataArray[i] / 128.0;
+                const y = (v * canvas.height) / 2;
+                if (i === 0) c.moveTo(x, y);
+                else c.lineTo(x, y);
+                x += sliceWidth;
+            }
+            c.lineTo(canvas.width, canvas.height / 2);
+            c.stroke();
+        }
+        render();
+    }
+
+    // Başlangıç Kurulumu
+    renderPads();
+    renderNotePalette();
+    renderSequencer();
+</script>
+
+</body>
+</html>
